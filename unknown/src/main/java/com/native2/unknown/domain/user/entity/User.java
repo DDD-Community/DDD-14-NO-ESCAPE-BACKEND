@@ -84,6 +84,10 @@ public class User extends BaseTimeEntity {
         this.termsAgreed = termsAgreed;
     }
 
+    public boolean isProfileCompleted() {
+        return name != null && gender != null;
+    }
+
     public void withdraw(Instant now) {
         this.providerId = null;
         this.email = null;
