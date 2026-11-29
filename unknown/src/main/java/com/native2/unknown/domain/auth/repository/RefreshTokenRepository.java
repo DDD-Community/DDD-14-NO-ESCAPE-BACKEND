@@ -26,8 +26,8 @@ public class RefreshTokenRepository {
         redisTemplate.opsForValue().set(tokenKey(token), String.valueOf(userId), refreshTokenExpiration);
     }
 
-    public Optional<Long> findUserId(String token) {
-        return Optional.ofNullable(redisTemplate.opsForValue().get(tokenKey(token)))
+    public Optional<Long> findUserIdAndDelete(String token) {
+        return Optional.ofNullable(redisTemplate.opsForValue().getAndDelete(tokenKey(token)))
                 .map(Long::valueOf);
     }
 
