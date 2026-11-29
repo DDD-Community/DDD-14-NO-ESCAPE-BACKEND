@@ -1,6 +1,7 @@
 package com.native2.unknown.domain.chat.dto.response;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.util.List;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
@@ -12,12 +13,18 @@ import lombok.Getter;
 @Builder(access = AccessLevel.PRIVATE)
 public class SendMessageResponse {
 
-    @Schema(description = "AI 답변", example = "안녕하세요! 저는 Anthropic 이 만든 AI 어시스턴트 Claude 입니다.")
-    private final String answer;
+    @Schema(description = "상황 묘사 (말풍선 없이 지문으로 보여 줌, 형식이 맞지 않으면 null)",
+        example = "벽시계 초침이 3시 정각에서 떨고 있다. 현관 너머에서 낮은 숨소리가 들려온다.")
+    private final String narration;
 
-    public static SendMessageResponse from(String answer) {
+    @Schema(description = "캐릭터 대사 (말풍선)",
+        example = "[\"3시요, 서윤 씨.\", \"식기 전에 먹어요. 나는 기다릴 수 있으니까.\"]")
+    private final List<String> lines;
+
+    public static SendMessageResponse from(String narration, List<String> lines) {
         return SendMessageResponse.builder()
-            .answer(answer)
+            .narration(narration)
+            .lines(lines)
             .build();
     }
 }

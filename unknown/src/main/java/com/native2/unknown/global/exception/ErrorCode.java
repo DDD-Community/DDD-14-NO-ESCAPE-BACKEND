@@ -45,7 +45,8 @@ public enum ErrorCode {
 
     // AI 관련 에러
     AI_API_ERROR(HttpStatus.BAD_GATEWAY, "AI_API_ERROR", "AI 응답을 받지 못했습니다."),
-    AI_REFUSED(HttpStatus.UNPROCESSABLE_ENTITY, "AI_REFUSED", "AI가 답변할 수 없는 요청입니다.");
+    AI_REFUSED(HttpStatus.UNPROCESSABLE_ENTITY, "AI_REFUSED", "AI가 답변할 수 없는 요청입니다."),
+    AI_EMPTY_RESPONSE(HttpStatus.BAD_GATEWAY, "AI_EMPTY_RESPONSE", "AI가 빈 답변을 보냈습니다.");
 
     /**
      * 상태 코드
