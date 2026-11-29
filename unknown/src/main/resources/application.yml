@@ -1,4 +1,8 @@
 # 공통 설정 (환경별 설정은 application-{profile}.yml)
+# Railway 는 PORT 환경변수로 포트를 지정 (없으면 8080)
+server:
+  port: ${PORT:8080}
+
 spring:
   application:
     name: unknown
@@ -27,6 +31,7 @@ spring:
     redis:
       host: ${REDIS_HOST}
       port: ${REDIS_PORT}
+      password: ${REDIS_PASSWORD:}
 
 anthropic:
   api-key: ${ANTHROPIC_API_KEY}
