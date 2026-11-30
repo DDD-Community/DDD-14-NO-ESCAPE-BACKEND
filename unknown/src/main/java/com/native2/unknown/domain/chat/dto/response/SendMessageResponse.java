@@ -6,9 +6,6 @@ import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
 
-/**
- * 채팅 메시지 전송 응답 DTO
- */
 @Getter
 @Builder(access = AccessLevel.PRIVATE)
 public class SendMessageResponse {

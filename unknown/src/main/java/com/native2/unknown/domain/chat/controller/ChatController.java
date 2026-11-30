@@ -23,10 +23,6 @@ public class ChatController {
 
     private final SendMessageUseCase sendMessageUseCase;
 
-    /**
-     * 메시지를 보내고 AI 답을 받음
-     * userId 는 로그인이 붙기 전까지 요청으로 직접 받는다 (예: POST /api/stories/1/messages?userId=1)
-     */
     @PostMapping("/messages")
     public ApiResponse<SendMessageResponse> sendMessage(
         @PathVariable Long storyId,

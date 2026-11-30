@@ -33,9 +33,17 @@ spring:
       port: ${REDIS_PORT}
       password: ${REDIS_PASSWORD:}
 
-anthropic:
-  api-key: ${ANTHROPIC_API_KEY}
-  model: claude-sonnet-5-5
+  # Claude API (Spring AI). 기획서: 30초 넘으면 답 실패 처리 → 재시도하면 30초를 넘으므로 끈다
+  ai:
+    anthropic:
+      api-key: ${ANTHROPIC_API_KEY}
+      timeout: 30s
+      max-retries: 0
+      chat:
+        model: claude-sonnet-5-5
+        max-tokens: 1024
+        cache-options:
+          strategy: SYSTEM_ONLY
 
 springdoc:
   swagger-ui:

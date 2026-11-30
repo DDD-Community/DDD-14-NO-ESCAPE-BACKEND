@@ -1,91 +1,73 @@
 package com.native2.unknown.external.claude;
 
-import com.anthropic.client.AnthropicClient;
-import com.anthropic.errors.AnthropicException;
-import com.anthropic.models.beta.messages.BetaCacheControlEphemeral;
-import com.anthropic.models.beta.messages.BetaContentBlock;
-import com.anthropic.models.beta.messages.BetaMessage;
-import com.anthropic.models.beta.messages.BetaOutputConfig;
-import com.anthropic.models.beta.messages.BetaStopReason;
-import com.anthropic.models.beta.messages.BetaTextBlockParam;
-import com.anthropic.models.beta.messages.MessageCreateParams;
 import com.native2.unknown.global.exception.BusinessException;
 import com.native2.unknown.global.exception.ErrorCode;
 import java.util.List;
-import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
+import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.memory.ChatMemory;
+import org.springframework.ai.chat.messages.Message;
+import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.stereotype.Component;
 
 /**
- * Claude API 호출 클라이언트 (기획서 7절)
- * - system 전체(공통 지시문 + 작품 블록 + 주인공 블록)는 프롬프트 캐시
- * - temperature / top_p / top_k, thinking, assistant 프리필은 보내지 않음 (이 모델에서 400)
+ * Claude API 호출 클라이언트
  */
 @Slf4j
 @Component
 @RequiredArgsConstructor
 public class ClaudeClient {
 
-    /**
-     * 답이 150자 안팎이라 넉넉함
-     */
-    private static final long MAX_TOKENS = 1024L;
+    private static final String REFUSAL = "refusal";
 
-    private final AnthropicClient anthropicClient;
+    private final ChatClient chatClient;
+    private final ChatMemory chatMemory;
 
-    @Value("${anthropic.model}")
-    private String model;
+    public String ask(String conversationId, String system, String userMessage) {
+        List<Message> before = List.copyOf(chatMemory.get(conversationId));
 
-    /**
-     * 프롬프트를 보내고 Claude 의 답 원문을 반환
-     *
-     * @param system      system 프롬프트 전체 (공통 지시문 + 작품 블록 + 주인공 블록, 캐시됨)
-     * @param userMessage 유저 메시지
-     * @return Claude 답 원문
-     */
-    public String ask(String system, String userMessage) {
-        MessageCreateParams params = MessageCreateParams.builder()
-            .model(model)
-            .maxTokens(MAX_TOKENS)
-            .outputConfig(BetaOutputConfig.builder()
-                .effort(BetaOutputConfig.Effort.MEDIUM)
-                .build())
-            .systemOfBetaTextBlockParams(List.of(
-                BetaTextBlockParam.builder()
-                    .text(system)
-                    .cacheControl(BetaCacheControlEphemeral.builder().build())
-                    .build()))
-            .addUserMessage(userMessage)
-            .build();
-
-        BetaMessage response;
+        ChatResponse response;
         try {
-            response = anthropicClient.beta().messages().create(params);
-        } catch (AnthropicException e) {
+            response = chatClient.prompt()
+                .system(system)
+                .user(userMessage)
+                .advisors(advisor -> advisor.param(ChatMemory.CONVERSATION_ID, conversationId))
+                .call()
+                .chatResponse();
+        } catch (RuntimeException e) {
+            rollback(conversationId, before);
             log.error("Claude API call failed", e);
             throw new BusinessException(ErrorCode.AI_API_ERROR);
         }
 
-        log.info("Claude usage: input={}, output={}",
-            response.usage().inputTokens(),
-            response.usage().outputTokens());
+        if (response == null || response.getResult() == null) {
+            rollback(conversationId, before);
+            throw new BusinessException(ErrorCode.AI_EMPTY_RESPONSE);
+        }
 
-        if (response.stopReason().filter(BetaStopReason.REFUSAL::equals).isPresent()) {
-            response.stopDetails().ifPresentOrElse(
-                details -> log.warn(
-                        "Claude refused the request: category={}, explanation={}",
-                        details.category(),
-                        details.explanation()),
-                () -> log.warn("Claude refused the request"));
+        log.info("Claude usage: {}", response.getMetadata().getUsage());
+
+        // 답을 거절할때
+        if (REFUSAL.equalsIgnoreCase(response.getResult().getMetadata().getFinishReason())) {
+            rollback(conversationId, before);
             throw new BusinessException(ErrorCode.AI_REFUSED);
         }
 
-        // 응답 content 에는 글 블록 앞에 생각 블록이 올 수 있어서, 글 블록만 골라서 이어 붙인다
-        return response.content().stream()
-            .filter(BetaContentBlock::isText)
-            .map(block -> block.asText().text())
-            .collect(Collectors.joining());
+        String text = response.getResult().getOutput().getText();
+
+        if (text == null || text.isBlank()) {
+            rollback(conversationId, before);
+            throw new BusinessException(ErrorCode.AI_EMPTY_RESPONSE);
+        }
+        return text;
+    }
+
+    // 기억 전 상태로 백업
+    private void rollback(String conversationId, List<Message> before) {
+        chatMemory.clear(conversationId);
+        if (!before.isEmpty()) {
+            chatMemory.add(conversationId, before);
+        }
     }
 }

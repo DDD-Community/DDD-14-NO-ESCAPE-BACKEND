@@ -39,8 +39,9 @@ dependencies {
 	// Redis
 	implementation 'org.springframework.boot:spring-boot-starter-data-redis'
 
-	// Claude API
-	implementation 'com.anthropic:anthropic-java:3.2.0'
+	// Claude API (Spring AI)
+	implementation platform('org.springframework.ai:spring-ai-bom:2.1.0')
+	implementation 'org.springframework.ai:spring-ai-starter-model-anthropic'
 
 	// Health-Check
 	implementation 'org.springframework.boot:spring-boot-starter-actuator'
