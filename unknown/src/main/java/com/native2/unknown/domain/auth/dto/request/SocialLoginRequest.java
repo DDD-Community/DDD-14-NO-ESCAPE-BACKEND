@@ -9,5 +9,4 @@ import lombok.Getter;
 public class SocialLoginRequest implements SocialLoginRequestSchema {
     @NotBlank(message = "idToken 을 입력해주세요.")
     private String idToken;
-    private Boolean termsAgreed;
 }

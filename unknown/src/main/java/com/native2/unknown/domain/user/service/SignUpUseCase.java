@@ -22,12 +22,11 @@ public class SignUpUseCase {
     private int signupCoinAmount;
 
     @Transactional
-    public User execute(LoginType loginType, String providerId, String email, Boolean termsAgreed) {
+    public User execute(LoginType loginType, String providerId, String email) {
         User user = userRepository.saveAndFlush(User.builder()
                 .loginType(loginType)
                 .providerId(providerId)
                 .email(email)
-                .termsAgreed(termsAgreed)
                 .build());
 
         CoinWallet wallet = CoinWallet.builder()
