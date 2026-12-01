@@ -36,11 +36,11 @@ public class SocialLoginUseCase {
                 .orElse(null);
         boolean newUser = user == null;
         if (newUser) {
-            user = signUp(info, request.getTermsAgreed());
+            user = signUp(info);
         }
 
-        Tokens tokens = tokenIssuer.issue(user.getId());
-        return LoginResponse.of(tokens.accessToken(), tokens.refreshToken(), newUser, user.isProfileCompleted());
+        Tokens tokens = tokenIssuer.issueNewSession(user.getId());
+        return LoginResponse.of(user.getId(), tokens.accessToken(), tokens.refreshToken(), newUser, user.isProfileCompleted());
     }
 
     private SocialTokenVerifier findVerifier(LoginType loginType) {
@@ -50,9 +50,9 @@ public class SocialLoginUseCase {
                 .orElseThrow(() -> new BusinessException(ErrorCode.UNSUPPORTED_LOGIN_TYPE));
     }
 
-    private User signUp(SocialUserInfo info, Boolean termsAgreed) {
+    private User signUp(SocialUserInfo info) {
         try {
-            return signUpUseCase.execute(info.loginType(), info.providerId(), info.email(), termsAgreed);
+            return signUpUseCase.execute(info.loginType(), info.providerId(), info.email());
         } catch (DataIntegrityViolationException e) {
             return userRepository.findByLoginTypeAndProviderId(info.loginType(), info.providerId())
                     .orElseThrow(() -> e);

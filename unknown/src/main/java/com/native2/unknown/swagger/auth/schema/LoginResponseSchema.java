@@ -7,6 +7,9 @@ import io.swagger.v3.oas.annotations.media.Schema;
  */
 public interface LoginResponseSchema {
 
+    @Schema(description = "사용자 ID. 앱에서 사용자 구분용", example = "1")
+    Long getUserId();
+
     @Schema(description = "Access Token. Authorization: Bearer {accessToken} 으로 사용 (1시간)")
     String getAccessToken();
 
