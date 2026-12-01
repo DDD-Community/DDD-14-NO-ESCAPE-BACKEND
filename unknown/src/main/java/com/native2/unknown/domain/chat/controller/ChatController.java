@@ -4,8 +4,10 @@ import com.native2.unknown.domain.chat.dto.request.SendMessageRequest;
 import com.native2.unknown.domain.chat.dto.response.SendMessageResponse;
 import com.native2.unknown.domain.chat.service.SendMessageUseCase;
 import com.native2.unknown.global.response.ApiResponse;
+import com.native2.unknown.global.security.UserPrincipal;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -26,9 +28,9 @@ public class ChatController {
     @PostMapping("/messages")
     public ApiResponse<SendMessageResponse> sendMessage(
         @PathVariable Long storyId,
-        @RequestParam Long userId,
+        @AuthenticationPrincipal UserPrincipal principal,
         @Valid @RequestBody SendMessageRequest request
     ) {
-        return ApiResponse.success(sendMessageUseCase.execute(userId, storyId, request));
+        return ApiResponse.success(sendMessageUseCase.execute(principal.userId(), storyId, request));
     }
 }
