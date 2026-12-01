@@ -46,6 +46,9 @@ dependencies {
 	// Claude API (Spring AI)
 	implementation platform('org.springframework.ai:spring-ai-bom:2.1.0')
 	implementation 'org.springframework.ai:spring-ai-starter-model-anthropic'
+	// 대화 기억 (Session API, ChatMemory 대체)
+	implementation 'org.springframework.ai:spring-ai-session'
+	implementation 'org.springframework.ai:spring-ai-session-advisor'
 
 	// Health-Check
 	implementation 'org.springframework.boot:spring-boot-starter-actuator'

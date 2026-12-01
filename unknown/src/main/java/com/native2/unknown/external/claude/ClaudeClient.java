@@ -6,9 +6,11 @@ import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
-import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.chat.model.ChatResponse;
+import org.springframework.ai.session.CreateSessionRequest;
+import org.springframework.ai.session.SessionService;
+import org.springframework.ai.session.advisor.SessionAdvisors;
 import org.springframework.stereotype.Component;
 
 /**
@@ -22,17 +24,17 @@ public class ClaudeClient {
     private static final String REFUSAL = "refusal";
 
     private final ChatClient chatClient;
-    private final ChatMemory chatMemory;
+    private final SessionService sessionService;
 
     public String ask(String conversationId, String system, String userMessage) {
-        List<Message> before = List.copyOf(chatMemory.get(conversationId));
+        List<Message> before = List.copyOf(sessionService.getActiveMessages(conversationId));
 
         ChatResponse response;
         try {
             response = chatClient.prompt()
                 .system(system)
                 .user(userMessage)
-                .advisors(advisor -> advisor.param(ChatMemory.CONVERSATION_ID, conversationId))
+                .advisors(SessionAdvisors.session(conversationId))
                 .call()
                 .chatResponse();
         } catch (RuntimeException e) {
@@ -65,9 +67,10 @@ public class ClaudeClient {
 
     // 기억 전 상태로 백업
     private void rollback(String conversationId, List<Message> before) {
-        chatMemory.clear(conversationId);
+        sessionService.delete(conversationId);
         if (!before.isEmpty()) {
-            chatMemory.add(conversationId, before);
+            sessionService.findOrCreate(CreateSessionRequest.builder().id(conversationId).build());
+            before.forEach(message -> sessionService.appendMessage(conversationId, message));
         }
     }
 }
