@@ -37,6 +37,19 @@ anthropic:
   api-key: ${ANTHROPIC_API_KEY}
   model: claude-sonnet-5-5
 
+jwt:
+  secret: ${JWT_SECRET}
+  access-token-expiration: 1h
+  refresh-token-expiration: 60d
+
+# 코인 (가입 무료 지급 개수, 임시값 - QA 후 확정)
+coin:
+  signup-amount: 30
+
+oauth:
+  google:
+    client-ids: ${GOOGLE_CLIENT_IDS}
+
 springdoc:
   swagger-ui:
     path: /swagger-ui.html
