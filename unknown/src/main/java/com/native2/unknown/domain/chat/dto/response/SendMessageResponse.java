@@ -18,10 +18,14 @@ public class SendMessageResponse {
         example = "[\"3시요, 서윤 씨.\", \"식기 전에 먹어요. 나는 기다릴 수 있으니까.\"]")
     private final List<String> lines;
 
-    public static SendMessageResponse from(String narration, List<String> lines) {
+    @Schema(description = "남은 코인 (이번 메시지 차감 후)", example = "29")
+    private final int coin;
+
+    public static SendMessageResponse from(String narration, List<String> lines, int coin) {
         return SendMessageResponse.builder()
             .narration(narration)
             .lines(lines)
+            .coin(coin)
             .build();
     }
 }

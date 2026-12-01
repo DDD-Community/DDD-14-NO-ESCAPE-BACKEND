@@ -12,6 +12,8 @@ import com.native2.unknown.domain.story.entity.Story;
 import com.native2.unknown.domain.story.repository.StoryRepository;
 import com.native2.unknown.domain.user.entity.User;
 import com.native2.unknown.domain.user.repository.UserRepository;
+import com.native2.unknown.domain.wallet.entity.CoinWallet;
+import com.native2.unknown.domain.wallet.repository.CoinWalletRepository;
 import com.native2.unknown.external.claude.ClaudeClient;
 import com.native2.unknown.global.exception.BusinessException;
 import com.native2.unknown.global.exception.ErrorCode;
@@ -27,12 +29,16 @@ public class SendMessageUseCase {
 
     private static final Pattern NARRATION = Pattern.compile("^\\*+(.+?)\\*+$");
 
+    // 메시지 한 번에 드는 코인
+    private static final int MESSAGE_COST = 1;
+
     private final UserRepository userRepository;
     private final StoryRepository storyRepository;
     private final ChatRoomRepository chatRoomRepository;
     private final MessageRepository messageRepository;
     private final StoryPromptBuilder promptBuilder;
     private final ClaudeClient claudeClient;
+    private final CoinWalletRepository coinWalletRepository;
 
     public SendMessageResponse execute(Long userId, Long storyId, SendMessageRequest request) {
 
@@ -40,6 +46,12 @@ public class SendMessageUseCase {
             .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
         Story story = storyRepository.findById(storyId)
             .orElseThrow(() -> new BusinessException(ErrorCode.STORY_NOT_FOUND));
+        CoinWallet coin = coinWalletRepository.findById(userId)
+            .orElseThrow(() -> new BusinessException(ErrorCode.INSUFFICIENT_COIN));
+
+        if (coin.getBalance() < MESSAGE_COST) {
+            throw new BusinessException(ErrorCode.INSUFFICIENT_COIN);
+        }
 
         // key : 유저 + 작품
         String conversationId = userId + ":" + storyId;
@@ -62,11 +74,14 @@ public class SendMessageUseCase {
             .content(answer)
             .build());
 
-        return parse(answer);
+        coin.use(MESSAGE_COST);
+        coinWalletRepository.save(coin);
+
+        return parse(answer, coin.getBalance());
     }
 
     // 답 파싱
-    private SendMessageResponse parse(String answer) {
+    private SendMessageResponse parse(String answer, int coin) {
         List<String> rows = answer.lines()
             .map(String::strip)
             .filter(row -> !row.isEmpty())
@@ -74,8 +89,9 @@ public class SendMessageUseCase {
 
         Matcher narration = NARRATION.matcher(rows.getFirst());
         if (narration.matches()) {
-            return SendMessageResponse.from(narration.group(1).strip(), List.copyOf(rows.subList(1, rows.size())));
+            return SendMessageResponse.from(narration.group(1).strip(),
+                List.copyOf(rows.subList(1, rows.size())), coin);
         }
-        return SendMessageResponse.from(null, rows);
+        return SendMessageResponse.from(null, rows, coin);
     }
 }
