@@ -15,18 +15,21 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class JwtProvider {
 
+    public static final String SESSION_ID_CLAIM = "sid";
+
     private final JwtEncoder jwtEncoder;
 
     @Value("${jwt.access-token-expiration}")
     private Duration accessTokenExpiration;
 
-    public String createAccessToken(Long userId) {
+    public String createAccessToken(Long userId, String sessionId) {
         Instant now = Instant.now();
 
         JwtClaimsSet claims = JwtClaimsSet.builder()
                 .subject(String.valueOf(userId))
                 .issuedAt(now)
                 .expiresAt(now.plus(accessTokenExpiration))
+                .claim(SESSION_ID_CLAIM, sessionId)
                 .build();
 
         JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).build();
