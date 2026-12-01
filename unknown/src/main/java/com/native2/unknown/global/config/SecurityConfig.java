@@ -1,6 +1,7 @@
 package com.native2.unknown.global.config;
 
 import com.native2.unknown.global.security.SecurityErrorHandler;
+import com.native2.unknown.global.security.UserPrincipalConverter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -26,6 +27,7 @@ public class SecurityConfig {
     };
 
     private final SecurityErrorHandler securityErrorHandler;
+    private final UserPrincipalConverter userPrincipalConverter;
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
@@ -40,9 +42,9 @@ public class SecurityConfig {
                         .requestMatchers(PUBLIC_PATHS).permitAll()
                         .anyRequest().authenticated()
                 )
-                // 토큰 검증은 JwtConfig 의 JwtDecoder 빈을 사용
+                // 토큰 검증은 JwtConfig 의 JwtDecoder 빈, principal 변환은 UserPrincipalConverter 사용
                 .oauth2ResourceServer(oauth2 -> oauth2
-                        .jwt(Customizer.withDefaults())
+                        .jwt(jwt -> jwt.jwtAuthenticationConverter(userPrincipalConverter))
                         .authenticationEntryPoint(securityErrorHandler)
                         .accessDeniedHandler(securityErrorHandler)
                 )
