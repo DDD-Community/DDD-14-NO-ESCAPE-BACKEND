@@ -30,6 +30,11 @@ public enum ErrorCode {
     // 500 INTERNAL_SERVER_ERROR
     INTERNAL_SERVER_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL_SERVER_ERROR", "서버 내부 오류가 발생했습니다."),
 
+    // 인증 관련 에러
+    INVALID_ID_TOKEN(HttpStatus.UNAUTHORIZED, "INVALID_ID_TOKEN", "유효하지 않은 소셜 로그인 토큰입니다."),
+    UNSUPPORTED_LOGIN_TYPE(HttpStatus.BAD_REQUEST, "UNSUPPORTED_LOGIN_TYPE", "지원하지 않는 로그인 방식입니다."),
+    INVALID_REFRESH_TOKEN(HttpStatus.UNAUTHORIZED, "INVALID_REFRESH_TOKEN", "유효하지 않은 Refresh Token 입니다. 다시 로그인해주세요."),
+
     // 사용자 관련 에러
     USER_NOT_FOUND(HttpStatus.NOT_FOUND, "USER_NOT_FOUND", "사용자를 찾을 수 없습니다."),
 

@@ -15,7 +15,6 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-import java.time.Instant;
 
 /**
  * 사용자
@@ -44,12 +43,6 @@ public class User extends BaseTimeEntity {
     private String name;
 
     /**
-     * 탈퇴 시각
-     */
-    @Column(name = "deleted_at")
-    private Instant deletedAt;
-
-    /**
      * 이메일
      */
     @Column(length = 255)
@@ -68,27 +61,16 @@ public class User extends BaseTimeEntity {
     @Column(name = "provider_id")
     private String providerId;
 
-    /**
-     * 이용약관 동의 여부
-     */
-    @Column(name = "terms_agreed")
-    private Boolean termsAgreed;
-
     @Builder
-    private User(Gender gender, String name, String email, LoginType loginType, String providerId, Boolean termsAgreed) {
+    private User(Gender gender, String name, String email, LoginType loginType, String providerId) {
         this.gender = gender;
         this.name = name;
         this.email = email;
         this.loginType = loginType;
         this.providerId = providerId;
-        this.termsAgreed = termsAgreed;
     }
 
-    public void withdraw(Instant now) {
-        this.providerId = null;
-        this.email = null;
-        this.name = null;
-        this.gender = null;
-        this.deletedAt = now;
+    public boolean isProfileCompleted() {
+        return name != null && gender != null;
     }
 }
