@@ -57,6 +57,9 @@ coin:
 oauth:
   google:
     client-ids: ${GOOGLE_CLIENT_IDS}
+  # 애플 idToken 의 aud (iOS 앱 Bundle ID)
+  apple:
+    client-ids: ${APPLE_CLIENT_IDS}
 
 springdoc:
   swagger-ui:

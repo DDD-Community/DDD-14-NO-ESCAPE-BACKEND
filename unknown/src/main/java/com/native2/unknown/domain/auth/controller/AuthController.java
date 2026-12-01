@@ -32,6 +32,12 @@ public class AuthController implements AuthControllerDocs {
     }
 
     @Override
+    @PostMapping("/login/apple")
+    public ApiResponse<LoginResponse> loginWithApple(@Valid @RequestBody SocialLoginRequest request) {
+        return ApiResponse.success(socialLoginUseCase.execute(LoginType.APPLE, request));
+    }
+
+    @Override
     @PostMapping("/reissue")
     public ApiResponse<TokenResponse> reissue(@Valid @RequestBody ReissueTokenRequest request) {
         return ApiResponse.success(reissueTokenUseCase.execute(request));
