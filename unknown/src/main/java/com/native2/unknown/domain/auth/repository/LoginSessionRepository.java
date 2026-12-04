@@ -39,6 +39,13 @@ public class LoginSessionRepository {
         redisTemplate.expire(key(userId), sessionExpiration);
     }
 
+    /**
+     * 탈퇴할 때 세션 삭제 (갖고 있던 AT, RT 모두 무효)
+     */
+    public void delete(Long userId) {
+        redisTemplate.delete(key(userId));
+    }
+
     private String key(Long userId) {
         return KEY_PREFIX + userId;
     }
