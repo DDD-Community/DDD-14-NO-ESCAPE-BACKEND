@@ -21,6 +21,8 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import lombok.RequiredArgsConstructor;
+import org.springframework.ai.chat.messages.AssistantMessage;
+import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -28,8 +30,6 @@ import org.springframework.stereotype.Service;
 public class SendMessageUseCase {
 
     private static final Pattern NARRATION = Pattern.compile("^\\*+(.+?)\\*+$");
-
-    // 메시지 한 번에 드는 코인
     private static final int MESSAGE_COST = 1;
 
     private final UserRepository userRepository;
@@ -44,6 +44,9 @@ public class SendMessageUseCase {
 
         User user = userRepository.findById(userId)
             .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
+        if (user.getName() == null) {
+            throw new BusinessException(ErrorCode.PROFILE_NOT_COMPLETED);
+        }
         Story story = storyRepository.findById(storyId)
             .orElseThrow(() -> new BusinessException(ErrorCode.STORY_NOT_FOUND));
         CoinWallet coin = coinWalletRepository.findById(userId)
@@ -58,21 +61,24 @@ public class SendMessageUseCase {
 
         String answer = claudeClient.ask(conversationId,
             promptBuilder.buildSystem(story, user.getName(), user.getGender()),
-            request.getMessage());
+            request.getMessage(),
+            () -> loadRecentHistory(userId, storyId));
 
         ChatRoom chatRoom = chatRoomRepository.findByUserIdAndStoryId(userId, storyId)
             .orElseGet(() -> chatRoomRepository.save(ChatRoom.builder().user(user).story(story).build()));
 
-        messageRepository.save(Message.builder()
-            .chatRoom(chatRoom)
-            .role(MessageRole.USER)
-            .content(request.getMessage())
-            .build());
-        messageRepository.save(Message.builder()
-            .chatRoom(chatRoom)
-            .role(MessageRole.ASSISTANT)
-            .content(answer)
-            .build());
+        // 유저 메시지와 AI 답은 한 번에 저장한다 (둘 중 하나만 저장되지 않게)
+        messageRepository.saveAll(List.of(
+            Message.builder()
+                .chatRoom(chatRoom)
+                .role(MessageRole.USER)
+                .content(request.getMessage())
+                .build(),
+            Message.builder()
+                .chatRoom(chatRoom)
+                .role(MessageRole.ASSISTANT)
+                .content(answer)
+                .build()));
 
         coin.use(MESSAGE_COST);
         coinWalletRepository.save(coin);
@@ -93,5 +99,16 @@ public class SendMessageUseCase {
                 List.copyOf(rows.subList(1, rows.size())), coin);
         }
         return SendMessageResponse.from(null, rows, coin);
+    }
+
+    // 대화 기억이 비어 있을 때(만료, 서버 재시작) 다시 채울 DB 최근 20턴
+    private List<org.springframework.ai.chat.messages.Message> loadRecentHistory(Long userId, Long storyId) {
+        return messageRepository.findTop40ByChatRoomUserIdAndChatRoomStoryIdOrderByIdDesc(userId, storyId)
+            .reversed()   // 최신 순으로 꺼낸 걸 오래된 순으로
+            .stream()
+            .<org.springframework.ai.chat.messages.Message>map(message -> message.getRole() == MessageRole.USER
+                ? new UserMessage(message.getContent())
+                : new AssistantMessage(message.getContent()))
+            .toList();
     }
 }

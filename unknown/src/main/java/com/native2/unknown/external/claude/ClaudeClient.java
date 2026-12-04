@@ -3,6 +3,7 @@ package com.native2.unknown.external.claude;
 import com.native2.unknown.global.exception.BusinessException;
 import com.native2.unknown.global.exception.ErrorCode;
 import java.util.List;
+import java.util.function.Supplier;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
@@ -26,7 +27,12 @@ public class ClaudeClient {
     private final ChatClient chatClient;
     private final SessionService sessionService;
 
-    public String ask(String conversationId, String system, String userMessage) {
+    public String ask(String conversationId, String system, String userMessage,
+                      Supplier<List<Message>> history) {
+        if (sessionService.getActiveMessages(conversationId).isEmpty()) {
+            rollback(conversationId, history.get());
+        }
+
         List<Message> before = List.copyOf(sessionService.getActiveMessages(conversationId));
 
         ChatResponse response;

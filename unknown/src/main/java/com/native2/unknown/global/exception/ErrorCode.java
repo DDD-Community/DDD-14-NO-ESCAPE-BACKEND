@@ -37,9 +37,11 @@ public enum ErrorCode {
 
     // 사용자 관련 에러
     USER_NOT_FOUND(HttpStatus.NOT_FOUND, "USER_NOT_FOUND", "사용자를 찾을 수 없습니다."),
+    PROFILE_NOT_COMPLETED(HttpStatus.BAD_REQUEST, "PROFILE_NOT_COMPLETED", "내 설정에서 이름을 먼저 정해주세요."),
 
     // 코인 관련 에러
     INSUFFICIENT_COIN(HttpStatus.BAD_REQUEST, "INSUFFICIENT_COIN", "코인이 부족합니다."),
+    WALLET_NOT_FOUND(HttpStatus.NOT_FOUND, "WALLET_NOT_FOUND", "코인 지갑을 찾을 수 없습니다."),
 
     // 스토리 관련 에러
     STORY_NOT_FOUND(HttpStatus.NOT_FOUND, "STORY_NOT_FOUND", "스토리를 찾을 수 없습니다."),
