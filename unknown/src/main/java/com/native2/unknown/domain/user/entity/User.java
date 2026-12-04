@@ -70,6 +70,11 @@ public class User extends BaseTimeEntity {
         this.providerId = providerId;
     }
 
+    public void updateProfile(String name, Gender gender) {
+        this.name = name;
+        this.gender = gender;
+    }
+
     public boolean isProfileCompleted() {
         return name != null && gender != null;
     }
