@@ -74,8 +74,4 @@ public class User extends BaseTimeEntity {
         this.name = name;
         this.gender = gender;
     }
-
-    public boolean isProfileCompleted() {
-        return name != null && gender != null;
-    }
 }

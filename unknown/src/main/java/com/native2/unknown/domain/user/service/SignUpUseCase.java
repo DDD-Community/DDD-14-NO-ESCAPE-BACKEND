@@ -1,5 +1,6 @@
 package com.native2.unknown.domain.user.service;
 
+import com.native2.unknown.domain.user.entity.Gender;
 import com.native2.unknown.domain.user.entity.LoginType;
 import com.native2.unknown.domain.user.entity.User;
 import com.native2.unknown.domain.user.repository.UserRepository;
@@ -22,11 +23,13 @@ public class SignUpUseCase {
     private int signupCoinAmount;
 
     @Transactional
-    public User execute(LoginType loginType, String providerId, String email) {
+    public User execute(LoginType loginType, String providerId, String email, String name, Gender gender) {
         User user = userRepository.saveAndFlush(User.builder()
                 .loginType(loginType)
                 .providerId(providerId)
                 .email(email)
+                .name(name)
+                .gender(gender)
                 .build());
 
         CoinWallet wallet = CoinWallet.builder()

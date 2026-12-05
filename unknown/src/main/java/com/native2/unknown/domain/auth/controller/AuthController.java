@@ -1,10 +1,12 @@
 package com.native2.unknown.domain.auth.controller;
 
 import com.native2.unknown.domain.auth.dto.request.ReissueTokenRequest;
+import com.native2.unknown.domain.auth.dto.request.SignUpRequest;
 import com.native2.unknown.domain.auth.dto.request.SocialLoginRequest;
 import com.native2.unknown.domain.auth.dto.response.LoginResponse;
 import com.native2.unknown.domain.auth.dto.response.TokenResponse;
 import com.native2.unknown.domain.auth.service.ReissueTokenUseCase;
+import com.native2.unknown.domain.auth.service.SignUpWithSocialUseCase;
 import com.native2.unknown.domain.auth.service.SocialLoginUseCase;
 import com.native2.unknown.swagger.auth.AuthControllerDocs;
 import com.native2.unknown.domain.user.entity.LoginType;
@@ -23,6 +25,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class AuthController implements AuthControllerDocs {
 
     private final SocialLoginUseCase socialLoginUseCase;
+    private final SignUpWithSocialUseCase signUpWithSocialUseCase;
     private final ReissueTokenUseCase reissueTokenUseCase;
 
     @Override
@@ -35,6 +38,12 @@ public class AuthController implements AuthControllerDocs {
     @PostMapping("/login/apple")
     public ApiResponse<LoginResponse> loginWithApple(@Valid @RequestBody SocialLoginRequest request) {
         return ApiResponse.success(socialLoginUseCase.execute(LoginType.APPLE, request));
+    }
+
+    @Override
+    @PostMapping("/signup")
+    public ApiResponse<LoginResponse> signUp(@Valid @RequestBody SignUpRequest request) {
+        return ApiResponse.success(signUpWithSocialUseCase.execute(request));
     }
 
     @Override

@@ -11,9 +11,9 @@ public interface MyInfoResponseSchema {
     @Schema(description = "사용자 ID. 앱에서 사용자 구분용", example = "1")
     Long getUserId();
 
-    @Schema(description = "이름. 내 설정 전이면 null", example = "서윤", nullable = true)
+    @Schema(description = "이름. 가입 시 필수라 보통 값이 있지만 예외 상황 대비 null 가능", example = "서윤", nullable = true)
     String getName();
 
-    @Schema(description = "성별. 내 설정 전이면 null", example = "FEMALE", nullable = true)
+    @Schema(description = "성별. 가입 시 필수라 보통 값이 있지만 예외 상황 대비 null 가능", example = "FEMALE", nullable = true)
     Gender getGender();
 }
