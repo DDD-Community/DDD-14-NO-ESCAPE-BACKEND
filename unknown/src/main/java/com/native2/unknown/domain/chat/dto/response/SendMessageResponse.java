@@ -10,6 +10,9 @@ import lombok.Getter;
 @Builder(access = AccessLevel.PRIVATE)
 public class SendMessageResponse {
 
+    @Schema(description = "AI 답 메시지 id (신고할 때 사용)", example = "12")
+    private final Long messageId;
+
     @Schema(description = "상황 묘사 (말풍선 없이 지문으로 보여 줌, 형식이 맞지 않으면 null)",
         example = "벽시계 초침이 3시 정각에서 떨고 있다. 현관 너머에서 낮은 숨소리가 들려온다.")
     private final String narration;
@@ -21,8 +24,9 @@ public class SendMessageResponse {
     @Schema(description = "남은 코인 (이번 메시지 차감 후)", example = "29")
     private final int coin;
 
-    public static SendMessageResponse from(String narration, List<String> lines, int coin) {
+    public static SendMessageResponse from(Long messageId, String narration, List<String> lines, int coin) {
         return SendMessageResponse.builder()
+            .messageId(messageId)
             .narration(narration)
             .lines(lines)
             .coin(coin)

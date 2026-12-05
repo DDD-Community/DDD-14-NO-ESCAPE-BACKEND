@@ -14,6 +14,9 @@ import lombok.Getter;
 @Builder(access = AccessLevel.PRIVATE)
 public class MessageResponse {
 
+    @Schema(description = "메시지 id (ASSISTANT 면 신고할 때 사용)")
+    private final Long messageId;
+
     @Schema(description = "USER / ASSISTANT")
     private final MessageRole role;
 
@@ -23,8 +26,9 @@ public class MessageResponse {
     @Schema(description = "대사 (USER 면 내가 보낸 문장 한 줄)")
     private final List<String> lines;
 
-    public static MessageResponse from(MessageRole role, String narration, List<String> lines) {
+    public static MessageResponse from(Long messageId, MessageRole role, String narration, List<String> lines) {
         return MessageResponse.builder()
+            .messageId(messageId)
             .role(role)
             .narration(narration)
             .lines(lines)

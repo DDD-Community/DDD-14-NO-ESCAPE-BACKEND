@@ -68,7 +68,7 @@ public class SendMessageUseCase {
             .orElseGet(() -> chatRoomRepository.save(ChatRoom.builder().user(user).story(story).build()));
 
         // 유저 메시지와 AI 답은 한 번에 저장한다 (둘 중 하나만 저장되지 않게)
-        messageRepository.saveAll(List.of(
+        List<Message> saved = messageRepository.saveAll(List.of(
             Message.builder()
                 .chatRoom(chatRoom)
                 .role(MessageRole.USER)
@@ -83,11 +83,11 @@ public class SendMessageUseCase {
         coin.use(MESSAGE_COST);
         coinWalletRepository.save(coin);
 
-        return parse(answer, coin.getBalance());
+        return parse(saved.getLast().getId(), answer, coin.getBalance());
     }
 
     // 답 파싱
-    private SendMessageResponse parse(String answer, int coin) {
+    private SendMessageResponse parse(Long messageId, String answer, int coin) {
         List<String> rows = answer.lines()
             .map(String::strip)
             .filter(row -> !row.isEmpty())
@@ -95,10 +95,10 @@ public class SendMessageUseCase {
 
         Matcher narration = NARRATION.matcher(rows.getFirst());
         if (narration.matches()) {
-            return SendMessageResponse.from(narration.group(1).strip(),
+            return SendMessageResponse.from(messageId, narration.group(1).strip(),
                 List.copyOf(rows.subList(1, rows.size())), coin);
         }
-        return SendMessageResponse.from(null, rows, coin);
+        return SendMessageResponse.from(messageId, null, rows, coin);
     }
 
     // 대화 기억이 비어 있을 때(만료, 서버 재시작) 다시 채울 DB 최근 20턴

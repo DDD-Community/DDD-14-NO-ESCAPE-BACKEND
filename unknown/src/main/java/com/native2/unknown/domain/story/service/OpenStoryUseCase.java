@@ -57,7 +57,7 @@ public class OpenStoryUseCase {
 
             messages = messageRepository.findAllByChatRoomUserIdAndChatRoomStoryIdOrderByIdAsc(userId, storyId)
                 .stream()
-                .map(message -> parse(message.getRole(), message.getContent()))
+                .map(message -> parse(message.getId(), message.getRole(), message.getContent()))
                 .toList();
         }
 
@@ -74,7 +74,7 @@ public class OpenStoryUseCase {
     }
 
     // 메시지 파싱
-    private MessageResponse parse(MessageRole role, String content) {
+    private MessageResponse parse(Long messageId, MessageRole role, String content) {
         List<String> rows = content.lines()
             .map(String::strip)
             .filter(row -> !row.isEmpty())
@@ -82,9 +82,9 @@ public class OpenStoryUseCase {
 
         Matcher narration = NARRATION.matcher(rows.getFirst());
         if (narration.matches()) {
-            return MessageResponse.from(role,
+            return MessageResponse.from(messageId, role,
                 narration.group(1).strip(), List.copyOf(rows.subList(1, rows.size())));
         }
-        return MessageResponse.from(role, null, rows);
+        return MessageResponse.from(messageId, role, null, rows);
     }
 }
