@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/stories")
+@RequestMapping("/api/v1/stories")
 public class StoryController {
 
     private final OpenStoryUseCase openStoryUseCase;

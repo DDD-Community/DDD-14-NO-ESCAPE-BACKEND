@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/messages/{messageId}")
+@RequestMapping("/api/v1/messages/{messageId}")
 public class ReportController {
 
     private final ReportMessageUseCase reportMessageUseCase;

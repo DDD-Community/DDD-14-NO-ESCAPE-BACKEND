@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/stories/{storyId}")
+@RequestMapping("/api/v1/stories/{storyId}")
 public class ChatController {
 
     private final SendMessageUseCase sendMessageUseCase;
