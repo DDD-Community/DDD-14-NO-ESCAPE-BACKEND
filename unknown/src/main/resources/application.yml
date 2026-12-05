@@ -80,3 +80,6 @@ management:
 
 cors:
   allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000}
+# 이미지 (Cloudflare R2 공개 URL, 커스텀 도메인 연결하면 환경변수로 교체)
+image:
+  base-url: ${IMAGE_BASE_URL:https://pub-9532daed430f4935b59ee4d76448c18a.r2.dev}
