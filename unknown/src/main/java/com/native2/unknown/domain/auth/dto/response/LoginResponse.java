@@ -1,6 +1,5 @@
 package com.native2.unknown.domain.auth.dto.response;
 
-import com.native2.unknown.swagger.auth.schema.LoginResponseSchema;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
@@ -8,7 +7,8 @@ import lombok.Getter;
 
 @Getter
 @Builder(access = AccessLevel.PRIVATE)
-public class LoginResponse implements LoginResponseSchema {
+public class LoginResponse {
+
     private final boolean signupRequired;
     private final String signupToken;
     private final Long userId;

@@ -37,7 +37,7 @@ public class SwaggerConfig {
     private Info apiInfo() {
         return new Info()
             .title("UNKNOWN API")
-            .description("UNKNOWM 백엔드 API 문서")
+            .description("UNKNOWN 백엔드 API 문서")
             .version("1.0.0");
     }
 }
