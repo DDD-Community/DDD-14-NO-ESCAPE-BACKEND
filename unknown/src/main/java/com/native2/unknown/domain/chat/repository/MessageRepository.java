@@ -23,4 +23,10 @@ public interface MessageRepository extends JpaRepository<Message, Long> {
      * 유저 + 작품의 최근 40개 (20턴, 최신 순)
      */
     List<Message> findTop40ByChatRoomUserIdAndChatRoomStoryIdOrderByIdDesc(Long userId, Long storyId);
+
+    /**
+     * 유저 + 작품에서 id 다음 메시지 2개 (유저 메시지 + AI 답, 오래된 순)
+     */
+    List<Message> findTop2ByChatRoomUserIdAndChatRoomStoryIdAndIdGreaterThanOrderByIdAsc(
+        Long userId, Long storyId, Long id);
 }

@@ -1,6 +1,5 @@
 package com.native2.unknown.domain.chat.service;
 
-import com.native2.unknown.domain.chat.dto.request.SendMessageRequest;
 import com.native2.unknown.domain.chat.dto.response.SendMessageResponse;
 import com.native2.unknown.domain.chat.entity.ChatRoom;
 import com.native2.unknown.domain.chat.entity.Message;
@@ -40,7 +39,7 @@ public class SendMessageUseCase {
     private final ClaudeClient claudeClient;
     private final CoinWalletRepository coinWalletRepository;
 
-    public SendMessageResponse execute(Long userId, Long storyId, SendMessageRequest request) {
+    public SendMessageResponse execute(Long userId, Long storyId, String message) {
 
         User user = userRepository.findById(userId)
             .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
@@ -61,7 +60,7 @@ public class SendMessageUseCase {
 
         String answer = claudeClient.ask(conversationId,
             promptBuilder.buildSystem(story, user.getName(), user.getGender()),
-            request.getMessage(),
+            message,
             () -> loadRecentHistory(userId, storyId));
 
         ChatRoom chatRoom = chatRoomRepository.findByUserIdAndStoryId(userId, storyId)
@@ -72,7 +71,7 @@ public class SendMessageUseCase {
             Message.builder()
                 .chatRoom(chatRoom)
                 .role(MessageRole.USER)
-                .content(request.getMessage())
+                .content(message)
                 .build(),
             Message.builder()
                 .chatRoom(chatRoom)
