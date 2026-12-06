@@ -44,8 +44,6 @@ spring:
         max-tokens: 1024
         cache-options:
           strategy: SYSTEM_ONLY
-          # system 을 [공통 지시문 + 작품 블록], [주인공] 두 개로 보내고, 캐시 표시는 앞쪽(작품 블록 끝)에 붙인다
-          # 그래야 같은 작품을 하는 모든 유저가 앞부분 캐시를 같이 쓴다 (기획서 2절)
           multi-block-system-caching: true
 
 jwt:
