@@ -1,12 +1,11 @@
 package com.native2.unknown.domain.story.controller;
 
 import com.native2.unknown.domain.story.dto.response.OpenStoryResponse;
-import com.native2.unknown.domain.story.dto.response.StoryListResponse;
+import com.native2.unknown.domain.story.dto.response.StoryHomeResponse;
 import com.native2.unknown.domain.story.service.GetStoriesUseCase;
 import com.native2.unknown.domain.story.service.OpenStoryUseCase;
 import com.native2.unknown.global.response.ApiResponse;
 import com.native2.unknown.global.security.UserPrincipal;
-import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -26,8 +25,11 @@ public class StoryController {
     private final GetStoriesUseCase getStoriesUseCase;
 
     @GetMapping
-    public ApiResponse<List<StoryListResponse>> getStories() {
-        return ApiResponse.success(getStoriesUseCase.execute());
+    public ApiResponse<StoryHomeResponse> getStories(@AuthenticationPrincipal UserPrincipal principal) {
+
+        Long userId = principal == null ? null : principal.userId();
+
+        return ApiResponse.success(getStoriesUseCase.execute(userId));
     }
 
     @GetMapping("/{storyId}")
