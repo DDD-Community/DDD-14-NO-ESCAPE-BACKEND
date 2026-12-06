@@ -38,7 +38,7 @@ public class Message extends CreatedAtEntity {
      * 역할 (USER / ASSISTANT)
      */
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 12)
+    @Column(nullable = false)
     private MessageRole role;
 
     /**

@@ -59,7 +59,8 @@ public class SendMessageUseCase {
         String conversationId = userId + ":" + storyId;
 
         String answer = claudeClient.ask(conversationId,
-            promptBuilder.buildSystem(story, user.getName(), user.getGender()),
+            promptBuilder.buildSystem(story),
+            promptBuilder.buildProtagonist(user.getName(), user.getGender()),
             message,
             () -> loadRecentHistory(userId, storyId));
 

@@ -32,7 +32,7 @@ public class Story extends CreatedAtEntity {
     /**
      * 작품 데이터의 id (예: w01_403)
      */
-    @Column(name = "story_key", nullable = false, unique = true, length = 50)
+    @Column(name = "story_key", nullable = false, unique = true)
     private String storyKey;
 
     /**
@@ -44,25 +44,25 @@ public class Story extends CreatedAtEntity {
     /**
      * 타이틀
      */
-    @Column(nullable = false, length = 100)
+    @Column(nullable = false)
     private String title;
 
     /**
      * 작품 한 줄 소개
      */
-    @Column(length = 255)
+    @Column(nullable = false)
     private String intro;
 
     /**
      * 장르 (AI 에게 분위기를 알려 주는 용도)
      */
-    @Column(length = 50)
+    @Column(nullable = false)
     private String genre;
 
     /**
      * 표지 이미지 파일 이름
      */
-    @Column(name = "cover_image", length = 255)
+    @Column(name = "cover_image", nullable = false)
     private String coverImage;
 
     /**
@@ -88,7 +88,7 @@ public class Story extends CreatedAtEntity {
     /**
      * 캐릭터 이름
      */
-    @Column(name = "character_name", nullable = false, length = 50)
+    @Column(name = "character_name", nullable = false)
     private String characterName;
 
     /**

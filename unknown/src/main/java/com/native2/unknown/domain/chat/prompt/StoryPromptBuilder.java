@@ -15,21 +15,16 @@ import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
 
 /**
- * system 프롬프트 조립 (기획서 3절 공통 지시문 + 4절 작품 블록)
- * 공통 지시문은 prompts/common.txt, 작품 블록과 주인공 블록의 뼈대는 prompts/story-system.st 에 있다.
- * 작품 데이터 안의 {이름} 은 유저의 실제 이름으로 바꿔서 넣는다.
- * 그래서 이 프롬프트는 유저마다 내용이 달라지고, 캐시도 같은 유저끼리만 공유된다.
+ * system 프롬프트 조립 (기획서 3절 공통 지시문 + 4절 작품 블록 + 주인공 블록)
+ * 공통 지시문은 prompts/common.txt, 작품 블록의 뼈대는 prompts/story-system.st 에 있다.
+ * 작품 블록 안의 {이름} 은 바꾸지 않고 그대로 둔다. 그래야 공통 지시문 + 작품 블록이 모든 유저에게 똑같아서 캐시를 같이 쓴다.
+ * 실제 이름은 주인공 블록에만 넣는다 (기획서 2절).
  */
 @Component
 public class StoryPromptBuilder {
 
     private static final String COMMON_PROMPT_PATH = "prompts/common.txt";
     private static final String STORY_TEMPLATE_PATH = "prompts/story-system.st";
-
-    /**
-     * 작품 데이터 안에서 유저 이름 자리를 나타내는 표시
-     */
-    private static final String NAME_PLACEHOLDER = "{이름}";
 
     private final String commonPrompt;
     private final PromptTemplate storyTemplate;
@@ -47,39 +42,37 @@ public class StoryPromptBuilder {
     }
 
     /**
-     * system 프롬프트 전체: 공통 지시문 + 작품 블록({이름} 은 userName 으로 바뀐다) + 주인공 블록
+     * 캐시하는 system: 공통 지시문 + 작품 블록 ({이름} 은 그대로, 유저와 상관없이 작품마다 똑같다)
      */
-    public String buildSystem(Story story, String userName, Gender gender) {
-        String genderLabel = gender == null ? Gender.UNDISCLOSED.getLabel() : gender.getLabel();
-
-        // 템플릿은 변수에 넣는 값을 다시 해석하지 않으므로, {이름} 은 값에 넣기 전에 바꾼다
+    public String buildSystem(Story story) {
         String storyBlock = storyTemplate.render(Map.ofEntries(
-            Map.entry("title", fill(story.getTitle(), userName)),
-            Map.entry("genre", fill(story.getGenre(), userName)),
-            Map.entry("characterName", fill(story.getCharacterName(), userName)),
-            Map.entry("characterIdentity", fill(story.getCharacterIdentity(), userName)),
-            Map.entry("characterPersonality", fill(story.getCharacterPersonality(), userName)),
-            Map.entry("characterAttitude", fill(story.getCharacterAttitude(), userName)),
-            Map.entry("speechExamples", fillList(story.getCharacterSpeechExamples(), "- ", userName)),
-            Map.entry("taboos", fillList(story.getTaboos(), "- ", userName)),
-            Map.entry("openingNarration", fill(story.getOpeningNarration(), userName)),
-            Map.entry("openingLines", fillList(story.getOpeningLines(), "", userName)),
-            Map.entry("userName", userName),
-            Map.entry("gender", genderLabel)));
+            Map.entry("title", story.getTitle()),
+            Map.entry("genre", story.getGenre()),
+            Map.entry("characterName", story.getCharacterName()),
+            Map.entry("characterIdentity", story.getCharacterIdentity()),
+            Map.entry("characterPersonality", story.getCharacterPersonality()),
+            Map.entry("characterAttitude", story.getCharacterAttitude()),
+            Map.entry("speechExamples", join(story.getCharacterSpeechExamples(), "- ")),
+            Map.entry("taboos", join(story.getTaboos(), "- ")),
+            Map.entry("openingNarration", story.getOpeningNarration()),
+            Map.entry("openingLines", join(story.getOpeningLines(), ""))));
 
         return commonPrompt + "\n\n" + storyBlock.strip();
     }
 
     /**
-     * 값 안의 {이름} 을 유저 이름으로 바꾼다 (장르처럼 비어 있을 수 있는 값은 빈 문자열로)
+     * 캐시하지 않는 system: 주인공 블록 (유저마다 다르다)
      */
-    private String fill(String value, String userName) {
-        return value == null ? "" : value.replace(NAME_PLACEHOLDER, userName);
+    public String buildProtagonist(String userName, Gender gender) {
+        String genderLabel = gender == null ? Gender.UNDISCLOSED.getLabel() : gender.getLabel();
+        return "# 주인공\n"
+            + "이름: " + userName + " (위 작품 설정과 첫 장면에 나오는 {이름}은 모두 이 이름이다)\n"
+            + "성별: " + genderLabel;
     }
 
-    private String fillList(List<String> values, String prefix, String userName) {
+    private String join(List<String> values, String prefix) {
         return values.stream()
-            .map(value -> prefix + fill(value, userName))
+            .map(value -> prefix + value)
             .collect(Collectors.joining("\n"));
     }
 

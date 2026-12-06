@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.messages.Message;
+import org.springframework.ai.chat.messages.SystemMessage;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.session.CreateSessionRequest;
 import org.springframework.ai.session.SessionService;
@@ -27,7 +28,10 @@ public class ClaudeClient {
     private final ChatClient chatClient;
     private final SessionService sessionService;
 
-    public String ask(String conversationId, String system, String userMessage,
+    /**
+     * system 은 캐시하는 앞부분(공통 지시문 + 작품 블록), protagonist 는 유저마다 다른 뒷부분(주인공 블록)
+     */
+    public String ask(String conversationId, String system, String protagonist, String userMessage,
                       Supplier<List<Message>> history) {
         if (sessionService.getActiveMessages(conversationId).isEmpty()) {
             rollback(conversationId, history.get());
@@ -39,6 +43,7 @@ public class ClaudeClient {
         try {
             response = chatClient.prompt()
                 .system(system)
+                .messages(new SystemMessage(protagonist))
                 .user(userMessage)
                 .advisors(SessionAdvisors.session(conversationId))
                 .call()
