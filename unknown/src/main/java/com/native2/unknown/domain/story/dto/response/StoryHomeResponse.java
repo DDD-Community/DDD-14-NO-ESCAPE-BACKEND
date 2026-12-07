@@ -12,11 +12,12 @@ import lombok.Getter;
 @Builder(access = AccessLevel.PRIVATE)
 public class StoryHomeResponse {
 
-    private final int coin;
+    // 지갑 조회 실패 시 null (클라이언트에서 ? 등으로 표시)
+    private final Integer coin;
 
     private final List<StoryListResponse> stories;
 
-    public static StoryHomeResponse from(int coin, List<StoryListResponse> stories) {
+    public static StoryHomeResponse from(Integer coin, List<StoryListResponse> stories) {
         return StoryHomeResponse.builder()
             .coin(coin)
             .stories(stories)
