@@ -12,6 +12,7 @@ import com.native2.unknown.domain.wallet.entity.CoinWallet;
 import com.native2.unknown.domain.wallet.repository.CoinWalletRepository;
 import com.native2.unknown.global.exception.BusinessException;
 import com.native2.unknown.global.exception.ErrorCode;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -24,7 +25,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(readOnly = true)
 public class OpenStoryUseCase {
 
-    private static final Pattern NARRATION = Pattern.compile("^\\*+(.+?)\\*+$");
+    private static final Pattern NARRATION = Pattern.compile("\\*+([^*]+?)\\*+");
     private static final String NAME_PLACEHOLDER = "{이름}";
 
     private final StoryRepository storyRepository;
@@ -73,18 +74,23 @@ public class OpenStoryUseCase {
             messages);
     }
 
-    // 메시지 파싱
+    // 메시지 파싱: 줄 어디에 있든 *...* 는 나레이션, 남은 글은 대사 (유저는 "ㅇㅇ*무표정*" 처럼 한 줄에 섞어 쓴다)
     private MessageResponse parse(Long messageId, MessageRole role, String content) {
-        List<String> rows = content.lines()
-            .map(String::strip)
-            .filter(row -> !row.isEmpty())
-            .toList();
+        List<String> narrations = new ArrayList<>();
+        List<String> rows = new ArrayList<>();
 
-        Matcher narration = NARRATION.matcher(rows.getFirst());
-        if (narration.matches()) {
-            return MessageResponse.from(messageId, role,
-                narration.group(1).strip(), List.copyOf(rows.subList(1, rows.size())));
-        }
-        return MessageResponse.from(messageId, role, null, rows);
+        content.lines().forEach(line -> {
+            Matcher matcher = NARRATION.matcher(line);
+            while (matcher.find()) {
+                narrations.add(matcher.group(1).strip());
+            }
+            String row = matcher.replaceAll(" ").replaceAll("\\s{2,}", " ").strip();
+            if (!row.isEmpty()) {
+                rows.add(row);
+            }
+        });
+
+        String narration = narrations.isEmpty() ? null : String.join(" ", narrations);
+        return MessageResponse.from(messageId, role, narration, List.copyOf(rows));
     }
 }
