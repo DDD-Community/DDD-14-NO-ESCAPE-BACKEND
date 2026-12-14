@@ -35,3 +35,6 @@ replay_pid*
 .idea
 .vscode/
 *.iml
+
+# Logs
+logs/
