@@ -7,6 +7,7 @@ import java.util.function.Supplier;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.chat.messages.SystemMessage;
 import org.springframework.ai.chat.model.ChatResponse;
@@ -73,7 +74,19 @@ public class ClaudeClient {
             rollback(conversationId, before);
             throw new BusinessException(ErrorCode.AI_EMPTY_RESPONSE);
         }
+
+        stripThinking(conversationId);
         return text;
+    }
+
+    //기억에 남은 AI 답에서 thinking 블록을 빼고 글만 남김
+    private void stripThinking(String conversationId) {
+        List<Message> textOnly = sessionService.getActiveMessages(conversationId).stream()
+            .map(message -> message instanceof AssistantMessage assistant
+                ? new AssistantMessage(assistant.getText())
+                : message)
+            .toList();
+        rollback(conversationId, textOnly);
     }
 
     // 기억 전 상태로 백업
